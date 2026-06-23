@@ -1,0 +1,2296 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MultiMian ImageKit – Extract Text • Convert • Compress • Resize • Optimize</title>
+    <meta name="description" content="Free browser-based image toolkit. OCR, PDF converter, compressor, resizer, format converter and watermark. No upload, no install.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles-phase2.css">
+    <link rel="stylesheet" href="styles-phase3.css">
+    <link rel="stylesheet" href="styles-phase4.css">
+    <link rel="stylesheet" href="styles-phase5.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#16a34a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ImageKit">
+    <!-- Favicons -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="shortcut icon" href="favicon.png">
+</head>
+<body>
+
+<!-- ══ Command Palette (Ctrl+K) ══ -->
+<div id="cmdPalette" class="cmd-palette" role="dialog" aria-modal="true" aria-label="Command palette" style="display:none;">
+  <div class="cmd-backdrop" id="cmdBackdrop"></div>
+  <div class="cmd-modal">
+    <div class="cmd-search-row">
+      <span class="cmd-search-icon">⌘</span>
+      <input type="text" id="cmdInput" class="cmd-input" placeholder="Search tools, workflows, actions…" autocomplete="off" spellcheck="false">
+      <kbd class="cmd-esc">ESC</kbd>
+    </div>
+    <div class="cmd-results" id="cmdResults"></div>
+    <div class="cmd-footer">
+      <span><kbd>↑↓</kbd> navigate</span>
+      <span><kbd>↵</kbd> open</span>
+      <span><kbd>ESC</kbd> close</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PWA Install Banner ══ -->
+<div id="pwaBanner" class="pwa-banner" style="display:none;">
+  <span class="pwa-icon">📱</span>
+  <span class="pwa-text">Install ImageKit as an app — works offline, no browser needed.</span>
+  <button id="pwaInstallBtn" class="pwa-install-btn">Install</button>
+  <button id="pwaDismiss" class="pwa-dismiss">✕</button>
+</div>
+
+<!-- ══ Workflow Continuation Panel ══ -->
+<div id="workflowPanel" class="workflow-panel" style="display:none;">
+  <div class="wfp-header">
+    <span class="wfp-icon">⚡</span>
+    <span class="wfp-title">Continue with this file</span>
+    <button class="wfp-close" id="wfpClose">✕</button>
+  </div>
+  <div class="wfp-actions" id="wfpActions"></div>
+</div>
+
+<header id="site-header">
+    <div class="header-inner">
+
+        <!-- Logo — text only, no icon -->
+        <a href="#" class="logo-wrap" onclick="activateTab('home'); return false;" aria-label="MultiMian ImageKit">
+            <span class="logo-name">
+                <span class="logo-multi">Multi</span><span class="logo-mian">Mian</span><span class="logo-kit">ImageKit</span>
+            </span>
+        </a>
+
+        <!-- Dropdown Nav -->
+        <nav class="tabs-nav" id="tabsNav" aria-label="Tools">
+            <button class="tab-btn" data-tab="home">Home</button>
+
+            <!-- 🖼 Image Tools -->
+            <div class="nav-dropdown">
+                <button class="nav-menu-btn" data-group="image">
+                    🖼 Image Tools <span class="nav-chevron">▾</span>
+                </button>
+                <div class="nav-dropdown-panel">
+                    <div class="ndp-header">🖼 Image Tools</div>
+                    <button class="ndp-item" data-tab="screenshot">
+                        <span class="ndp-icon">✨</span>
+                        <span class="ndp-text"><strong>Screenshot Studio</strong><small>Frames, shadows &amp; gradients</small></span>
+                    </button>
+                    <button class="ndp-item" data-tab="ocr">
+                        <span class="ndp-icon">🔤</span>
+                        <span class="ndp-text"><strong>Image → Text</strong><small>OCR extraction</small></span>
+                    </button>
+                    <button class="ndp-item" data-tab="compress">
+                        <span class="ndp-icon">🗜</span>
+                        <span class="ndp-text"><strong>Compress</strong><small>Reduce file size</small></span>
+                    </button>
+                    <button class="ndp-item" data-tab="resize">
+                        <span class="ndp-icon">✂️</span>
+                        <span class="ndp-text"><strong>Resize</strong><small>Custom &amp; social presets</small></span>
+                    </button>
+                    <button class="ndp-item" data-tab="convert">
+                        <span class="ndp-icon">🔄</span>
+                        <span class="ndp-text"><strong>Format Convert</strong><small>JPG ↔ PNG ↔ WebP</small></span>
+                    </button>
+                    <button class="ndp-item" data-tab="watermark">
+                        <span class="ndp-icon">💧</span>
+                        <span class="ndp-text"><strong>Watermark</strong><small>Text overlay &amp; tile</small></span>
+                    </button>
+                    <button class="ndp-item" data-tab="merge">
+                        <span class="ndp-icon">🔗</span>
+                        <span class="ndp-text"><strong>Merge Images</strong><small>Side-by-side or stacked</small></span>
+                    </button>
+                    <button class="ndp-item" data-tab="share">
+                        <span class="ndp-icon">🌐</span>
+                        <span class="ndp-text"><strong>Share Image</strong><small>Get public link + QR</small></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 📄 PDF Tools -->
+            <div class="nav-dropdown">
+                <button class="nav-menu-btn" data-group="pdf">
+                    📄 PDF Tools <span class="nav-chevron">▾</span>
+                </button>
+                <div class="nav-dropdown-panel">
+                    <div class="ndp-header">📄 PDF Tools</div>
+                    <button class="ndp-item" data-tab="pdf">
+                        <span class="ndp-icon">📝</span>
+                        <span class="ndp-text"><strong>Text Studio</strong><small>Write, Text↔PDF, export</small></span>
+                    </button>
+                    <button class="ndp-item" data-tab="pdf2img">
+                        <span class="ndp-icon">🖼</span>
+                        <span class="ndp-text"><strong>PDF → Image</strong><small>Pages to PNG / JPG + ZIP</small></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 🎬 Media Tools -->
+            <div class="nav-dropdown">
+                <button class="nav-menu-btn" data-group="media">
+                    🎬 Media Tools <span class="nav-chevron">▾</span>
+                </button>
+                <div class="nav-dropdown-panel">
+                    <div class="ndp-header">🎬 Media Converter Tools</div>
+                    <button class="ndp-item" data-tab="gif">
+                        <span class="ndp-icon">🎞</span>
+                        <span class="ndp-text"><strong>Image → GIF</strong><small>Multi-frame animated GIF</small></span>
+                    </button>
+                    <button class="ndp-item" data-tab="videogif">
+                        <span class="ndp-icon">🎬</span>
+                        <span class="ndp-text"><strong>Video → GIF</strong><small>Clip to GIF converter</small></span>
+                    </button>
+                    <button class="ndp-item" data-tab="sticker">
+                        <span class="ndp-icon">🎨</span>
+                        <span class="ndp-text"><strong>Image → Sticker</strong><small>512×512 PNG / WebP</small></span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- About / Contact links -->
+        <div class="nav-static-links">
+            <button class="tab-btn" data-tab="about">About</button>
+            <button class="tab-btn" data-tab="contact">Contact</button>
+        </div>
+
+        <!-- Right: toggle + hamburger -->
+        <div class="header-right">
+            <button id="cmdPaletteBtn" class="cmd-palette-btn" aria-label="Command palette (Ctrl+K)" title="Command palette (Ctrl+K)">
+                <span>⌘K</span>
+            </button>
+            <button id="darkToggle" class="dark-toggle" aria-label="Toggle theme">
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                <span id="toggleIcon">🌙</span>
+            </button>
+            <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Mobile drawer -->
+    <div class="mobile-drawer" id="mobileDrawer">
+        <button class="tab-btn" data-tab="home">🏠 Home</button>
+        <div class="drawer-group-label">🖼 Image Tools</div>
+        <button class="tab-btn" data-tab="screenshot">✨ Screenshot Studio</button>
+        <button class="tab-btn" data-tab="ocr">🔤 Image → Text (OCR)</button>
+        <button class="tab-btn" data-tab="compress">🗜 Compress</button>
+        <button class="tab-btn" data-tab="resize">✂️ Resize</button>
+        <button class="tab-btn" data-tab="convert">🔄 Convert Format</button>
+        <button class="tab-btn" data-tab="watermark">💧 Watermark</button>
+        <button class="tab-btn" data-tab="merge">🔗 Merge Images</button>
+        <button class="tab-btn" data-tab="share">🌐 Share Link</button>
+        <div class="drawer-group-label">📄 PDF Tools</div>
+        <button class="tab-btn" data-tab="pdf">📝 Text Studio</button>
+        <button class="tab-btn" data-tab="pdf2img">🖼 PDF → Image</button>
+        <div class="drawer-group-label">🎬 Media Tools</div>
+        <button class="tab-btn" data-tab="gif">🎞 Image → GIF</button>
+        <button class="tab-btn" data-tab="videogif">🎬 Video → GIF</button>
+        <button class="tab-btn" data-tab="sticker">🎨 Image → Sticker</button>
+        <div class="drawer-group-label">Info</div>
+        <button class="tab-btn" data-tab="about">ℹ️ About</button>
+        <button class="tab-btn" data-tab="contact">✉️ Contact</button>
+    </div>
+</header>
+
+<main>
+
+    <!-- ══ Hero / Home Section ══ -->
+    <section id="tab-home" class="tab-section home-section">
+
+        <!-- Animated background canvas -->
+        <canvas id="heroCanvas" aria-hidden="true"></canvas>
+
+        <!-- Session Stats Bar -->
+        <div class="session-bar" id="sessionBar" style="display:none;">
+            <span class="session-bar-icon">⚡</span>
+            <span id="sessionBarText">You've optimized <strong id="sessionCount">0</strong> files this session</span>
+            <button class="session-bar-close" onclick="document.getElementById('sessionBar').style.display='none'">×</button>
+        </div>
+
+        <!-- Smart Optimize Launcher -->
+        <div class="so-launcher" id="soLauncher" style="display:block;">
+            <div class="so-launcher-card">
+                <div class="so-launcher-icon">🚀</div>
+                <div class="so-launcher-text">
+                    <h3>Smart Optimize — One Click</h3>
+                    <p>Drop any image. We analyze, compress, convert to the best format and download — automatically.</p>
+                </div>
+                <button class="so-launch-btn" id="smartOptimizeBtn">
+                    <span>⚡</span> Smart Optimize
+                </button>
+            </div>
+        </div>
+
+        <!-- Hero -->
+        <div class="hero">
+            <div class="hero-eyebrow">
+                <span class="eyebrow-dot"></span>
+                Free &nbsp;·&nbsp; In-Browser &nbsp;·&nbsp; No Upload &nbsp;·&nbsp; No Signup
+                <span class="eyebrow-dot"></span>
+            </div>
+            <h1 class="hero-title">
+                <span class="ht-line1">The Fastest Way to</span>
+                <span class="ht-line2">Prepare Images <span class="ht-gradient">for Anywhere</span></span>
+            </h1>
+            <p class="hero-desc" id="heroTaglineRotator">Fast image workflows for creators.</p>
+            <div class="hero-btns">
+                <button class="hero-cta hero-cta-primary" data-tab="screenshot">
+                    <span class="btn-icon">✨</span> Screenshot Studio
+                    <span class="btn-arrow">→</span>
+                </button>
+                <button class="hero-cta hero-cta-ghost" data-tab="compress">
+                    <span class="btn-icon">🗜</span> Make Images Load Faster
+                </button>
+            </div>
+            <p class="hero-note">No file leaves your device &nbsp;·&nbsp; Works offline &nbsp;·&nbsp; Open source</p>
+        </div>
+
+        <!-- Pain points strip -->
+        <div class="pain-strip">
+            <span class="pain-item">😤 Blurry uploads?</span>
+            <span class="pain-sep">·</span>
+            <span class="pain-item">📦 Oversized files?</span>
+            <span class="pain-sep">·</span>
+            <span class="pain-item">🖼 Ugly screenshots?</span>
+            <span class="pain-sep">·</span>
+            <span class="pain-item">🐌 Slow websites?</span>
+            <span class="pain-sep">·</span>
+            <span class="pain-item">✂️ Manual resizing?</span>
+            <span class="pain-sep">·</span>
+            <span class="pain-item">📄 Poor thumbnails?</span>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+            <div class="stat-item">
+                <span class="stat-val" data-count="13">0</span>
+                <span class="stat-lbl">Tools</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <span class="stat-val" data-count="10">0</span><span class="stat-val-plus">+</span>
+                <span class="stat-lbl">OCR Languages</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <span class="stat-val">100%</span>
+                <span class="stat-lbl">In-Browser</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <span class="stat-val">0</span>
+                <span class="stat-lbl">Server Uploads</span>
+            </div>
+        </div>
+
+        <!-- Achievement Dashboard -->
+        <div class="achievement-dashboard" id="achievementDash" style="display:none;">
+            <div class="ach-item" id="achMbSaved">
+                <span class="ach-val" id="achMbVal">0</span>
+                <span class="ach-unit">MB</span>
+                <span class="ach-lbl">Saved</span>
+            </div>
+            <div class="ach-divider"></div>
+            <div class="ach-item" id="achExports">
+                <span class="ach-val" id="achExportsVal">0</span>
+                <span class="ach-lbl">Exports</span>
+            </div>
+            <div class="ach-divider"></div>
+            <div class="ach-item">
+                <span class="ach-val" id="achWorkflowsVal">0</span>
+                <span class="ach-lbl">Workflows</span>
+            </div>
+            <div class="ach-divider"></div>
+            <div class="ach-item">
+                <span class="ach-val" id="achStreakVal">0</span>
+                <span class="ach-lbl">Day Streak</span>
+            </div>
+        </div>
+
+        <!-- Workflow Cards + Feature Cards -->
+        <div class="features-section">
+
+            <!-- ⭐ Workflow Cards — Outcome-focused -->
+            <div class="section-label">
+                <span class="sl-line"></span>
+                <span>Quick Workflows</span>
+                <span class="sl-line"></span>
+            </div>
+            <div class="workflow-grid">
+                <div class="workflow-card wf-screenshot" data-tab="screenshot">
+                    <div class="wf-badge">⭐ Signature</div>
+                    <div class="wf-icon">✨</div>
+                    <h3>Screenshot Studio</h3>
+                    <p>Turn raw screenshots into beautiful, shareable visuals with frames, shadows &amp; gradients.</p>
+                    <div class="wf-steps">
+                        <span>Upload</span><span class="wf-arrow">→</span>
+                        <span>Style</span><span class="wf-arrow">→</span>
+                        <span>Export</span>
+                    </div>
+                </div>
+                <div class="workflow-card wf-website" data-tab="compress">
+                    <div class="wf-icon">🚀</div>
+                    <h3>Make Images Load Faster</h3>
+                    <p>Compress &amp; convert to WebP. See exactly how much size you save before downloading.</p>
+                    <div class="wf-steps">
+                        <span>Upload</span><span class="wf-arrow">→</span>
+                        <span>Compress</span><span class="wf-arrow">→</span>
+                        <span>Save 80%+</span>
+                    </div>
+                </div>
+                <div class="workflow-card wf-social" data-tab="resize">
+                    <div class="wf-icon">📱</div>
+                    <h3>Resize for Socials</h3>
+                    <p>One click to Instagram, YouTube, Twitter &amp; Facebook sizes. Aspect-ratio locked.</p>
+                    <div class="wf-steps">
+                        <span>Upload</span><span class="wf-arrow">→</span>
+                        <span>Pick Preset</span><span class="wf-arrow">→</span>
+                        <span>Download</span>
+                    </div>
+                </div>
+                <div class="workflow-card wf-scan" data-tab="ocr">
+                    <div class="wf-icon">🧾</div>
+                    <h3>Extract Text Instantly</h3>
+                    <p>OCR any image or scanned document in 10+ languages. Export as TXT or PDF.</p>
+                    <div class="wf-steps">
+                        <span>Upload</span><span class="wf-arrow">→</span>
+                        <span>OCR</span><span class="wf-arrow">→</span>
+                        <span>Copy / Export</span>
+                    </div>
+                </div>
+                <div class="workflow-card wf-protect" data-tab="watermark">
+                    <div class="wf-icon">💧</div>
+                    <h3>Protect My Work</h3>
+                    <p>Add text watermarks with custom position, opacity &amp; color. Tile across entire image.</p>
+                    <div class="wf-steps">
+                        <span>Upload</span><span class="wf-arrow">→</span>
+                        <span>Watermark</span><span class="wf-arrow">→</span>
+                        <span>Download</span>
+                    </div>
+                </div>
+                <div class="workflow-card wf-sticker" data-tab="sticker">
+                    <div class="wf-icon">🎨</div>
+                    <h3>Make WhatsApp Stickers</h3>
+                    <p>Resize to 512×512 sticker format. Export PNG or WebP for WhatsApp, Telegram &amp; Discord.</p>
+                    <div class="wf-steps">
+                        <span>Upload</span><span class="wf-arrow">→</span>
+                        <span>Style</span><span class="wf-arrow">→</span>
+                        <span>Share</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- All Tools Grid -->
+            <div class="section-label" style="margin-top:64px;">
+                <span class="sl-line"></span>
+                <span>All Tools</span>
+                <span class="sl-line"></span>
+            </div>
+
+            <!-- 🖼 Image Tools -->
+            <div class="tool-category">
+                <div class="tool-category-header tc-image">
+                    <span class="tc-icon">🖼</span>
+                    <span>Image Tools</span>
+                </div>
+                <div class="home-grid">
+                    <div class="home-card" data-tab="screenshot">
+                        <div class="card-glow"></div>
+                        <div class="card-top">
+                            <span class="card-icon-wrap ci-screenshot">✨</span>
+                            <span class="card-badge card-badge-new">⭐ New</span>
+                        </div>
+                        <h3>Screenshot Studio</h3>
+                        <p>Beautiful frames, shadows &amp; gradients. Turn raw screenshots into shareable visuals.</p>
+                        <div class="card-footer">
+                            <span class="card-tech">Canvas API</span>
+                            <span class="card-arrow">→</span>
+                        </div>
+                    </div>
+                    <div class="home-card" data-tab="ocr">
+                        <div class="card-glow"></div>
+                        <div class="card-top">
+                            <span class="card-icon-wrap ci-ocr">🔤</span>
+                            <span class="card-badge">Popular</span>
+                        </div>
+                        <h3>Extract Text Instantly</h3>
+                        <p>OCR any image in 10+ languages. Copy, download .txt or export as PDF.</p>
+                        <div class="card-footer">
+                            <span class="card-tech">Tesseract.js</span>
+                            <span class="card-arrow">→</span>
+                        </div>
+                    </div>
+                    <div class="home-card" data-tab="compress">
+                        <div class="card-glow"></div>
+                        <div class="card-top">
+                            <span class="card-icon-wrap ci-compress">🗜</span>
+                        </div>
+                        <h3>Make Images Load Faster</h3>
+                        <p>Reduce file size with live before/after comparison. See savings before you download.</p>
+                        <div class="card-footer">
+                            <span class="card-tech">Canvas API</span>
+                            <span class="card-arrow">→</span>
+                        </div>
+                    </div>
+                    <div class="home-card" data-tab="resize">
+                        <div class="card-glow"></div>
+                        <div class="card-top">
+                            <span class="card-icon-wrap ci-resize">✂️</span>
+                        </div>
+                        <h3>Resize for Socials</h3>
+                        <p>Exact dimensions with aspect-ratio lock. Instagram, YouTube, Twitter &amp; Facebook presets.</p>
+                        <div class="card-footer">
+                            <span class="card-tech">Canvas API</span>
+                            <span class="card-arrow">→</span>
+                        </div>
+                    </div>
+                    <div class="home-card" data-tab="convert">
+                        <div class="card-glow"></div>
+                        <div class="card-top">
+                            <span class="card-icon-wrap ci-convert">🔄</span>
+                        </div>
+                        <h3>Convert for Any Platform</h3>
+                        <p>JPG ↔ PNG ↔ WebP with quality control. Instant download, no re-upload.</p>
+                        <div class="card-footer">
+                            <span class="card-tech">Canvas API</span>
+                            <span class="card-arrow">→</span>
+                        </div>
+                    </div>
+                    <div class="home-card" data-tab="watermark">
+                        <div class="card-glow"></div>
+                        <div class="card-top">
+                            <span class="card-icon-wrap ci-wm">💧</span>
+                        </div>
+                        <h3>Protect My Work</h3>
+                        <p>Text watermarks with custom font, color, opacity &amp; 6 positions including tile.</p>
+                        <div class="card-footer">
+                            <span class="card-tech">Canvas API</span>
+                            <span class="card-arrow">→</span>
+                        </div>
+                    </div>
+                    <div class="home-card home-card-featured" data-tab="merge">
+                        <div class="card-glow"></div>
+                        <div class="card-top">
+                            <span class="card-icon-wrap ci-merge">🔗</span>
+                        </div>
+                        <h3>Combine Screenshots</h3>
+                        <p>Merge two images side-by-side or stacked. Export as JPG, PNG or PDF.</p>
+                        <div class="card-footer">
+                            <span class="card-tech">Canvas + jsPDF</span>
+                            <span class="card-arrow">→</span>
+                        </div>
+                    </div>
+                    <div class="home-card home-card-featured" data-tab="share">
+                        <div class="card-glow"></div>
+                        <div class="card-top">
+                            <span class="card-icon-wrap ci-share">🌐</span>
+                            <span class="card-badge card-badge-new">New ⭐</span>
+                        </div>
+                        <h3>Share Anywhere</h3>
+                        <p>Upload and get a permanent public link. Share on WhatsApp, Telegram, Twitter and more.</p>
+                        <div class="card-footer">
+                            <span class="card-tech">ImgBB API</span>
+                            <span class="card-arrow">→</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 📄 PDF Tools -->
+            <div class="tool-category">
+                <div class="tool-category-header tc-pdf">
+                    <span class="tc-icon">📄</span>
+                    <span>PDF Tools</span>
+                </div>
+                <div class="home-grid">
+                    <div class="home-card" data-tab="pdf">
+                        <div class="card-glow"></div>
+                        <div class="card-top">
+                            <span class="card-icon-wrap ci-pdf">📝</span>
+                            <span class="card-badge card-badge-new">New ⭐</span>
+                        </div>
+                        <h3>Text Studio</h3>
+                        <p>Write, format &amp; export text. Convert text ↔ PDF. Export as TXT, RTF, DOCX or PDF.</p>
+                        <div class="card-footer">
+                            <span class="card-tech">jsPDF + PDF.js</span>
+                            <span class="card-arrow">→</span>
+                        </div>
+                    </div>
+                    <div class="home-card" data-tab="pdf2img">
+                        <div class="card-glow"></div>
+                        <div class="card-top">
+                            <span class="card-icon-wrap ci-pdf2img">🖼</span>
+                            <span class="card-badge card-badge-new">New ⭐</span>
+                        </div>
+                        <h3>PDF → Image</h3>
+                        <p>Convert PDF pages to PNG or JPG. Download individual pages or all as a ZIP.</p>
+                        <div class="card-footer">
+                            <span class="card-tech">PDF.js + JSZip</span>
+                            <span class="card-arrow">→</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 🎬 Media Tools -->
+            <div class="tool-category">
+                <div class="tool-category-header tc-media">
+                    <span class="tc-icon">🎬</span>
+                    <span>Media Converter Tools</span>
+                </div>
+                <div class="home-grid">
+                    <div class="home-card" data-tab="gif">
+                        <div class="card-glow"></div>
+                        <div class="card-top">
+                            <span class="card-icon-wrap ci-gif">🎞</span>
+                            <span class="card-badge card-badge-new">New ⭐</span>
+                        </div>
+                        <h3>Image → GIF</h3>
+                        <p>Upload multiple images, reorder frames, set delay and export an animated GIF.</p>
+                        <div class="card-footer">
+                            <span class="card-tech">gif.js</span>
+                            <span class="card-arrow">→</span>
+                        </div>
+                    </div>
+                    <div class="home-card" data-tab="videogif">
+                        <div class="card-glow"></div>
+                        <div class="card-top">
+                            <span class="card-icon-wrap ci-videogif">🎬</span>
+                            <span class="card-badge card-badge-new">New ⭐</span>
+                        </div>
+                        <h3>Video → GIF</h3>
+                        <p>Upload a short video, select start/end time, adjust frame rate and export GIF.</p>
+                        <div class="card-footer">
+                            <span class="card-tech">Canvas + gif.js</span>
+                            <span class="card-arrow">→</span>
+                        </div>
+                    </div>
+                    <div class="home-card" data-tab="sticker">
+                        <div class="card-glow"></div>
+                        <div class="card-top">
+                            <span class="card-icon-wrap ci-sticker">🎨</span>
+                            <span class="card-badge card-badge-new">New ⭐</span>
+                        </div>
+                        <h3>Make WhatsApp Stickers</h3>
+                        <p>Resize to 512×512 sticker format. Export as PNG or WebP for WhatsApp, Telegram &amp; Discord.</p>
+                        <div class="card-footer">
+                            <span class="card-tech">Canvas API</span>
+                            <span class="card-arrow">→</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Batch Queue -->
+        <div class="batch-section" id="batchSection">
+            <div class="section-label" style="margin-top:64px;">
+                <span class="sl-line"></span>
+                <span>Batch Queue</span>
+                <span class="sl-line"></span>
+            </div>
+            <div class="batch-header">
+                <span class="batch-title">🗂 Batch Processing</span>
+                <span class="batch-count" id="batchCount">0</span>
+                <select class="batch-op-select" id="batchOperation">
+                    <option value="compress-webp">Compress → WebP</option>
+                    <option value="compress-jpg">Compress → JPG</option>
+                    <option value="convert-png">Convert → PNG</option>
+                    <option value="convert-webp">Convert → WebP</option>
+                </select>
+                <button class="batch-run-btn" id="batchRunBtn" disabled>▶ Run All</button>
+                <button class="batch-clear-btn" id="batchClearBtn">Clear Done</button>
+            </div>
+            <div class="drop-zone batch-drop" id="batchDrop">
+                <span>📂 Drop multiple images here to add to queue</span>
+                <input type="file" id="batchUpload" accept="image/*" multiple hidden>
+            </div>
+            <div class="batch-queue-list" id="batchQueueList"></div>
+        </div>
+
+        <!-- Recent Workspace -->
+        <div id="recentWorkspace" class="recent-workspace" style="display:none;">
+            <div class="section-label" style="margin-top:64px;">
+                <span class="sl-line"></span>
+                <span>Recent Workspace</span>
+                <span class="sl-line"></span>
+            </div>
+            <div class="rw-grid" id="rwGrid"></div>
+        </div>
+
+        <!-- Universal Export Pack -->
+        <div class="uep-section">
+            <div class="section-label" style="margin-top:64px;">
+                <span class="sl-line"></span>
+                <span>Universal Export Pack</span>
+                <span class="sl-line"></span>
+            </div>
+            <div class="uep-card">
+                <div class="uep-left">
+                    <div class="uep-icon">📦</div>
+                    <div>
+                        <h3>One Image → Every Platform</h3>
+                        <p>Upload once, get all social sizes + WebP optimized + favicon — downloaded as a ZIP. No re-uploading.</p>
+                        <div class="uep-sizes">
+                            <span>Instagram Post 1080×1080</span>
+                            <span>Story 1080×1920</span>
+                            <span>Twitter/X 1200×675</span>
+                            <span>LinkedIn 1200×627</span>
+                            <span>YouTube Thumb 1280×720</span>
+                            <span>Blog Hero 1600×900</span>
+                            <span>Open Graph 1200×630</span>
+                            <span>Favicon 32×32</span>
+                            <span>WebP Optimized</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="uep-right">
+                    <div class="drop-zone uep-drop" id="uepDrop">
+                        <span class="drop-icon">📦</span>
+                        <p>Drop image here or <label for="uepUpload" class="link">click to upload</label></p>
+                        <input type="file" id="uepUpload" accept="image/*" hidden>
+                    </div>
+                    <div id="uepProgress" style="display:none;" class="uep-progress">
+                        <div class="progress-bar"><div class="progress-fill" id="uepFill"></div><span id="uepLabel">Generating…</span></div>
+                    </div>
+                    <div id="uepSuccess" class="success-msg" style="display:none;">✅ ZIP downloaded! All sizes ready.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Image Health Score -->
+        <div class="ihs-section">
+            <div class="section-label" style="margin-top:64px;">
+                <span class="sl-line"></span>
+                <span>Image Health Score</span>
+                <span class="sl-line"></span>
+            </div>
+            <div class="ihs-card">
+                <div class="ihs-left">
+                    <div class="ihs-icon">🏥</div>
+                    <div>
+                        <h3>Diagnose Your Image</h3>
+                        <p>Get a score out of 100 with specific issues and one-click fixes. Know exactly what to improve before publishing.</p>
+                    </div>
+                </div>
+                <div class="ihs-right">
+                    <div class="drop-zone ihs-drop" id="ihsDrop">
+                        <span class="drop-icon">🏥</span>
+                        <p>Drop image to score it or <label for="ihsUpload" class="link">click to upload</label></p>
+                        <input type="file" id="ihsUpload" accept="image/*" hidden>
+                    </div>
+                    <div id="ihsResult" class="ihs-result" style="display:none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- How it works -->
+        <div class="how-section">
+            <div class="section-label">
+                <span class="sl-line"></span>
+                <span>How It Works</span>
+                <span class="sl-line"></span>
+            </div>
+            <div class="how-steps">
+                <div class="how-step">
+                    <div class="how-num"><span>1</span></div>
+                    <h4>Choose Your Goal</h4>
+                    <p>Pick a workflow card or open any tool from the nav. No learning curve.</p>
+                </div>
+                <div class="how-connector"><span></span></div>
+                <div class="how-step">
+                    <div class="how-num"><span>2</span></div>
+                    <h4>Drop Your File</h4>
+                    <p>Drag &amp; drop or click to upload. JPG, PNG, WebP, PDF, Video and more.</p>
+                </div>
+                <div class="how-connector"><span></span></div>
+                <div class="how-step">
+                    <div class="how-num"><span>3</span></div>
+                    <h4>Download Instantly</h4>
+                    <p>Adjust settings, hit the action button and download in seconds.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Privacy + trust -->
+        <div class="trust-section">
+            <div class="trust-item">
+                <span class="trust-icon">🔒</span>
+                <span>Your files never leave your device</span>
+            </div>
+            <div class="trust-sep"></div>
+            <div class="trust-item">
+                <span class="trust-icon">⚡</span>
+                <span>Instant processing, no waiting</span>
+            </div>
+            <div class="trust-sep"></div>
+            <div class="trust-item">
+                <span class="trust-icon">🌐</span>
+                <span>Works in Chrome, Edge, Firefox, Safari</span>
+            </div>
+        </div>
+
+        <!-- Tech pills -->
+        <div class="tech-section">
+            <p class="tech-title">Built With</p>
+            <div class="tech-pills">
+                <span>HTML5</span><span>CSS3</span><span>Vanilla JS</span>
+                <span>Tesseract.js</span><span>jsPDF</span><span>Canvas API</span>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ══ Screenshot Studio Tab ══ -->
+    <section id="tab-screenshot" class="tab-section">
+        <div class="section-header">
+            <div class="section-icon">✨</div>
+            <div>
+                <h2>Screenshot Studio</h2>
+                <p>Turn raw screenshots into beautiful, shareable visuals</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="drop-zone" id="ssDrop">
+                <span class="drop-icon">✨</span>
+                <p>Drop your screenshot here or <label for="ssUpload" class="link">click to upload</label></p>
+                <p class="drop-hint">JPG, PNG, WebP — any screenshot or image</p>
+                <input type="file" id="ssUpload" accept="image/*" hidden>
+            </div>
+            <div id="ssPreview" class="preview-box" style="display:none; margin-top:14px;">
+                <img id="ssImg" alt="Preview">
+                <div class="file-info" id="ssFileInfo"></div>
+            </div>
+            <div id="ssClearRow" class="clear-row" style="display:none;">
+                <button id="ssClear" class="clear-btn">✕ Clear &amp; Upload New</button>
+            </div>
+        </div>
+
+        <!-- Smart Analysis -->
+        <div id="ssAnalysis" class="smart-analysis-card" style="display:none;">
+            <div class="sa-header">
+                <span class="sa-icon">🧠</span>
+                <strong>Smart Analysis</strong>
+                <span class="sa-badge">AI-powered insights</span>
+            </div>
+            <div id="saInsights" class="sa-insights"></div>
+        </div>
+
+        <!-- Smart Suggestions -->
+        <div id="ssSuggestions" class="ss-engine-banner"></div>
+
+        <div id="ssOptions" class="card" style="display:none;">
+            <!-- Preset Scenes -->
+            <div class="ss-scenes-row">
+                <span class="ss-scenes-label">Preset Scenes</span>
+                <div class="ss-scenes-grid" id="ssScenesGrid">
+                    <button class="ss-scene-btn" data-scene="macos-desk" title="macOS Desktop">🖥 macOS Desk</button>
+                    <button class="ss-scene-btn" data-scene="neon-studio" title="Neon Studio">🌆 Neon Studio</button>
+                    <button class="ss-scene-btn" data-scene="indie-tweet" title="Indie Hacker Tweet">🐦 Indie Tweet</button>
+                    <button class="ss-scene-btn" data-scene="ph-launch" title="Product Hunt Launch">🚀 PH Launch</button>
+                    <button class="ss-scene-btn" data-scene="glass-desk" title="Glass Desk">🔮 Glass Desk</button>
+                    <button class="ss-scene-btn" data-scene="code-dark" title="Code Dark">💻 Code Dark</button>
+                    <button class="ss-scene-btn" data-scene="minimal-white" title="Minimal White">⬜ Minimal</button>
+                    <button class="ss-scene-btn" data-scene="gradient-pop" title="Gradient Pop">🌈 Gradient Pop</button>
+                </div>
+            </div>
+            <div class="divider"></div>
+            <div class="ss-style-tabs">
+                <button class="ss-style-btn active" data-style="macOS">🍎 macOS</button>
+                <button class="ss-style-btn" data-style="browser">🌐 Browser</button>
+                <button class="ss-style-btn" data-style="tweet">🐦 Tweet</button>
+                <button class="ss-style-btn" data-style="producthunt">🚀 Product Hunt</button>
+                <button class="ss-style-btn" data-style="code">💻 Code</button>
+                <button class="ss-style-btn" data-style="glass">🔮 Glass</button>
+                <button class="ss-style-btn" data-style="shadow">🌑 Shadow</button>
+                <button class="ss-style-btn" data-style="gradient">🌈 Gradient</button>
+                <button class="ss-style-btn" data-style="none">⬜ Clean</button>
+            </div>
+            <div class="options-panel" style="margin-top:14px;">
+                <div class="opt-group">
+                    <label>Background</label>
+                    <select id="ssBgType">
+                        <option value="gradient-purple">Purple Gradient</option>
+                        <option value="gradient-blue">Blue Gradient</option>
+                        <option value="gradient-green">Green Gradient</option>
+                        <option value="gradient-sunset">Sunset Gradient</option>
+                        <option value="gradient-dark">Dark Gradient</option>
+                        <option value="solid-white">Solid White</option>
+                        <option value="solid-black">Solid Black</option>
+                        <option value="transparent">Transparent</option>
+                        <option value="dynamic">✨ From Image Colors</option>
+                    </select>
+                </div>
+                <div class="opt-group">
+                    <label>Padding</label>
+                    <select id="ssPadding">
+                        <option value="40">Small</option>
+                        <option value="80" selected>Medium</option>
+                        <option value="120">Large</option>
+                        <option value="160">Extra Large</option>
+                    </select>
+                </div>
+                <div class="opt-group">
+                    <label>Corner Radius</label>
+                    <select id="ssRadius">
+                        <option value="0">None</option>
+                        <option value="8">Small</option>
+                        <option value="16" selected>Medium</option>
+                        <option value="24">Large</option>
+                    </select>
+                </div>
+                <div class="opt-group">
+                    <label>Shadow</label>
+                    <select id="ssShadow">
+                        <option value="none">None</option>
+                        <option value="soft">Soft</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="hard">Hard</option>
+                        <option value="glow">Glow</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Live Preview Canvas -->
+            <div class="ss-preview-wrap" style="margin-top:16px;">
+                <p class="preview-label">Live Preview</p>
+                <canvas id="ssCanvas" style="max-width:100%; border-radius:8px; display:block; margin:0 auto;"></canvas>
+            </div>
+
+            <!-- Share-ready ratios -->
+            <div class="ss-ratio-row" id="ssRatioRow">
+                <span class="ss-ratio-label">Export Ratio</span>
+            </div>
+
+            <!-- Dynamic background -->
+            <button class="ss-dyn-bg-btn" id="ssDynBgBtn">🎨 Auto Background from Image Colors</button>
+        </div>
+
+        <div class="btn-row">
+            <button id="ssBtn" class="primary-btn" disabled>✨ Download Studio Shot</button>
+            <button id="ssCopyBtn" class="secondary-btn" disabled>📋 Copy to Clipboard</button>
+        </div>
+        <p class="success-msg" id="ssSuccess" style="display:none;">✔ Screenshot exported successfully</p>
+    </section>
+
+    <!-- ══ OCR Tab ══ -->
+    <section id="tab-ocr" class="tab-section active">
+        <div class="section-header">
+            <div class="section-icon">🔤</div>
+            <div>
+                <h2>Extract Text from Image</h2>
+                <p>Upload any image — OCR extracts the text instantly</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="drop-zone" id="ocrDrop">
+                <span class="drop-icon">🖼️</span>
+                <p>Drop image here or <label for="ocrUpload" class="link">click to upload</label></p>
+                <p class="drop-hint">Supports JPG, PNG, WebP, BMP, GIF</p>
+                <input type="file" id="ocrUpload" accept="image/*" hidden>
+            </div>
+            <div id="ocrPreview" class="preview-box" style="display:none; margin-top:14px;">
+                <img id="ocrImg" alt="Preview">
+                <div class="file-info" id="ocrFileInfo"></div>
+            </div>
+            <div id="ocrClearRow" class="clear-row" style="display:none;">
+                <button id="ocrClear" class="clear-btn">✕ Clear &amp; Upload New</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="options-panel">
+                <div class="opt-group">
+                    <label>Language</label>
+                    <select id="ocrLang">
+                        <option value="eng">🇬🇧 English</option>
+                        <option value="ara">🇸🇦 Arabic</option>
+                        <option value="fra">🇫🇷 French</option>
+                        <option value="deu">🇩🇪 German</option>
+                        <option value="spa">🇪🇸 Spanish</option>
+                        <option value="chi_sim">🇨🇳 Chinese (Simplified)</option>
+                        <option value="hin">🇮🇳 Hindi</option>
+                        <option value="urd">🇵🇰 Urdu</option>
+                        <option value="por">🇵🇹 Portuguese</option>
+                        <option value="rus">🇷🇺 Russian</option>
+                    </select>
+                </div>
+                <div class="opt-group">
+                    <label>Page Layout</label>
+                    <select id="ocrPsm">
+                        <option value="3">Auto (best for most)</option>
+                        <option value="6">Single block of text</option>
+                        <option value="4">Single column</option>
+                        <option value="11">Sparse text</option>
+                        <option value="1">Auto + OSD</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button id="ocrBtn" class="primary-btn" disabled>🔍 Extract Text</button>
+        </div>
+
+        <div class="progress-bar" id="ocrProgress" style="display:none; margin-top:14px;">
+            <div class="progress-fill" id="ocrProgressFill"></div>
+            <span id="ocrProgressLabel">0%</span>
+        </div>
+
+        <div id="ocrResult" style="display:none;">
+            <div class="card" style="margin-top:16px;">
+                <textarea id="ocrText" rows="14" placeholder="Extracted text will appear here..."></textarea>
+                <div class="result-stats" id="ocrStats"></div>
+                <div class="action-row" style="margin-top:12px;">
+                    <button id="ocrCopy" class="secondary-btn">📋 Copy Text</button>
+                    <button id="ocrDownloadTxt" class="secondary-btn">⬇ Download .txt</button>
+                    <button id="ocrToPdf" class="secondary-btn">📄 Export PDF</button>
+                </div>
+            </div>
+            <p class="success-msg" id="ocrSuccess" style="display:none;">✔ Text extracted successfully</p>
+        </div>
+    </section>
+
+    <!-- ══ Text Studio Tab ══ -->
+    <section id="tab-pdf" class="tab-section">
+        <div class="ts-header">
+            <div class="ts-header-left">
+                <div class="ts-icon-wrap">📝</div>
+                <div>
+                    <h2>Text Studio</h2>
+                    <p>Write, convert &amp; export — TXT, RTF, DOCX, PDF</p>
+                </div>
+            </div>
+            <div class="ts-mode-tabs">
+                <button class="ts-mode-btn active" data-mode="write">✏️ Write</button>
+                <button class="ts-mode-btn" data-mode="text2pdf">📄 Text → PDF</button>
+                <button class="ts-mode-btn" data-mode="pdf2text">🔤 PDF → Text</button>
+            </div>
+        </div>
+
+        <!-- ── Write Mode ── -->
+        <div id="ts-write" class="ts-panel active">
+            <div class="ts-editor-wrap card">
+                <div class="ts-toolbar">
+                    <div class="ts-toolbar-group">
+                        <select id="tsFontFamily" class="ts-select" title="Font">
+                            <option value="Plus Jakarta Sans">Jakarta Sans</option>
+                            <option value="Space Grotesk">Space Grotesk</option>
+                            <option value="Georgia">Georgia</option>
+                            <option value="Courier New">Courier New</option>
+                            <option value="Arial">Arial</option>
+                            <option value="Times New Roman">Times New Roman</option>
+                        </select>
+                        <select id="tsFontSize" class="ts-select ts-select-sm" title="Size">
+                            <option value="12">12</option>
+                            <option value="14" selected>14</option>
+                            <option value="16">16</option>
+                            <option value="18">18</option>
+                            <option value="20">20</option>
+                            <option value="24">24</option>
+                            <option value="28">28</option>
+                            <option value="32">32</option>
+                        </select>
+                    </div>
+                    <div class="ts-toolbar-sep"></div>
+                    <div class="ts-toolbar-group">
+                        <button class="ts-tb-btn" data-cmd="bold" title="Bold"><b>B</b></button>
+                        <button class="ts-tb-btn" data-cmd="italic" title="Italic"><i>I</i></button>
+                        <button class="ts-tb-btn" data-cmd="underline" title="Underline"><u>U</u></button>
+                        <button class="ts-tb-btn" data-cmd="strikeThrough" title="Strikethrough"><s>S</s></button>
+                    </div>
+                    <div class="ts-toolbar-sep"></div>
+                    <div class="ts-toolbar-group">
+                        <button class="ts-tb-btn" data-cmd="justifyLeft" title="Align Left">⬅</button>
+                        <button class="ts-tb-btn" data-cmd="justifyCenter" title="Center">↔</button>
+                        <button class="ts-tb-btn" data-cmd="justifyRight" title="Align Right">➡</button>
+                    </div>
+                    <div class="ts-toolbar-sep"></div>
+                    <div class="ts-toolbar-group">
+                        <button class="ts-tb-btn" data-cmd="insertUnorderedList" title="Bullet List">• List</button>
+                        <button class="ts-tb-btn" data-cmd="insertOrderedList" title="Numbered List">1. List</button>
+                    </div>
+                    <div class="ts-toolbar-sep"></div>
+                    <div class="ts-toolbar-group">
+                        <label class="ts-color-wrap" title="Text Color">
+                            <span>A</span>
+                            <input type="color" id="tsFontColor" value="#0f1117">
+                        </label>
+                    </div>
+                    <div class="ts-toolbar-sep"></div>
+                    <div class="ts-toolbar-group">
+                        <button class="ts-tb-btn ts-tb-danger" id="tsClearEditor" title="Clear All">🗑 Clear</button>
+                    </div>
+                </div>
+                <div id="tsEditor" class="ts-editor" contenteditable="true" spellcheck="true" data-placeholder="Start writing here…"></div>
+                <div class="ts-statusbar">
+                    <span id="tsWordCount">0 words</span>
+                    <span id="tsCharCount">0 chars</span>
+                </div>
+            </div>
+
+            <div class="ts-export-bar card">
+                <span class="ts-export-label">Export As</span>
+                <div class="ts-export-btns">
+                    <button class="ts-export-btn" id="tsExportTxt">
+                        <span class="ts-exp-icon">📄</span>
+                        <span class="ts-exp-name">TXT</span>
+                        <span class="ts-exp-desc">Plain text</span>
+                    </button>
+                    <button class="ts-export-btn" id="tsExportRtf">
+                        <span class="ts-exp-icon">📋</span>
+                        <span class="ts-exp-name">RTF</span>
+                        <span class="ts-exp-desc">Rich text</span>
+                    </button>
+                    <button class="ts-export-btn" id="tsExportDocx">
+                        <span class="ts-exp-icon">📘</span>
+                        <span class="ts-exp-name">DOCX</span>
+                        <span class="ts-exp-desc">Word doc</span>
+                    </button>
+                    <button class="ts-export-btn ts-export-btn-primary" id="tsExportPdf">
+                        <span class="ts-exp-icon">🔴</span>
+                        <span class="ts-exp-name">PDF</span>
+                        <span class="ts-exp-desc">Document</span>
+                    </button>
+                </div>
+            </div>
+            <p class="success-msg" id="tsWriteSuccess" style="display:none;">✔ File exported successfully</p>
+        </div>
+
+        <!-- ── Text → PDF Mode ── -->
+        <div id="ts-text2pdf" class="ts-panel">
+            <div class="card">
+                <div class="ts-upload-or-paste">
+                    <div class="drop-zone" id="txtDrop">
+                        <span class="drop-icon">📄</span>
+                        <p>Drop a file or <label for="txtUpload" class="link">click to upload</label></p>
+                        <p class="drop-hint">Supports .txt, .rtf, .docx files</p>
+                        <input type="file" id="txtUpload" accept=".txt,.rtf,.doc,.docx,text/plain,text/rtf,application/rtf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+                    </div>
+                    <div class="ts-or-divider"><span>or</span></div>
+                    <textarea id="t2pText" class="ts-plain-textarea" placeholder="Paste or type your text here…" rows="8"></textarea>
+                </div>
+                <div id="t2pFileInfo" class="file-info" style="display:none; margin-top:8px;"></div>
+                <div id="t2pClearRow" class="clear-row" style="display:none;">
+                    <button id="t2pClear" class="clear-btn">✕ Clear</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="options-panel">
+                    <div class="opt-group">
+                        <label>Page Size</label>
+                        <select id="t2pPageSize">
+                            <option value="a4">A4</option>
+                            <option value="letter">Letter</option>
+                        </select>
+                    </div>
+                    <div class="opt-group">
+                        <label>Font Size</label>
+                        <select id="t2pFontSize">
+                            <option value="10">10pt</option>
+                            <option value="12" selected>12pt</option>
+                            <option value="14">14pt</option>
+                            <option value="16">16pt</option>
+                        </select>
+                    </div>
+                    <div class="opt-group" style="max-width:90px;">
+                        <label>Margin (mm)</label>
+                        <input type="number" id="t2pMargin" value="15" min="5" max="40">
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button id="t2pBtn" class="primary-btn">📄 Convert to PDF</button>
+            </div>
+            <p class="success-msg" id="t2pSuccess" style="display:none;">✔ PDF downloaded</p>
+        </div>
+
+        <!-- ── PDF → Text Mode ── -->
+        <div id="ts-pdf2text" class="ts-panel">
+            <div class="card">
+                <div class="drop-zone" id="p2tDrop">
+                    <span class="drop-icon">🔤</span>
+                    <p>Drop a <strong>.pdf</strong> file or <label for="p2tUpload" class="link">click to upload</label></p>
+                    <p class="drop-hint">PDF files — text is extracted client-side</p>
+                    <input type="file" id="p2tUpload" accept=".pdf,application/pdf" hidden>
+                </div>
+                <div id="p2tFileInfo" class="file-info" style="margin-top:10px;"></div>
+                <div id="p2tClearRow" class="clear-row" style="display:none;">
+                    <button id="p2tClear" class="clear-btn">✕ Clear</button>
+                </div>
+            </div>
+
+            <!-- PDF page thumbnails -->
+            <div id="p2tThumbsWrap" style="display:none;" class="card">
+                <p class="preview-label">📄 PDF Pages Preview</p>
+                <div id="p2tThumbs" class="p2t-thumb-grid"></div>
+            </div>
+
+            <div class="progress-bar" id="p2tProgress" style="display:none; margin-top:14px;">
+                <div class="progress-fill" id="p2tProgressFill"></div>
+                <span id="p2tProgressLabel">Extracting…</span>
+            </div>
+
+            <div id="p2tResult" style="display:none;">
+                <div class="card" style="margin-top:16px;">
+                    <textarea id="p2tText" class="ts-plain-textarea" rows="16" placeholder="Extracted text will appear here…"></textarea>
+                    <div class="result-stats" id="p2tStats"></div>
+                    <div class="action-row" style="margin-top:12px;">
+                        <button id="p2tCopy" class="secondary-btn">📋 Copy</button>
+                        <button id="p2tDownloadTxt" class="secondary-btn">⬇ Download .txt</button>
+                        <button id="p2tDownloadRtf" class="secondary-btn">⬇ Download .rtf</button>
+                    </div>
+                </div>
+                <p class="success-msg" id="p2tSuccess" style="display:none;">✔ Text extracted successfully</p>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ══ Compress Tab ══ -->
+    <section id="tab-compress" class="tab-section">
+        <div class="section-header">
+            <div class="section-icon">🗜</div>
+            <div>
+                <h2>Compress Image</h2>
+                <p>Reduce file size while keeping quality</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="drop-zone" id="compressDrop">
+                <span class="drop-icon">🗜️</span>
+                <p>Drop image here or <label for="compressUpload" class="link">click to upload</label></p>
+                <p class="drop-hint">Supports JPG, PNG, WebP</p>
+                <input type="file" id="compressUpload" accept="image/jpeg,image/png,image/webp" hidden>
+            </div>
+            <div id="compressPreview" class="preview-box" style="display:none; margin-top:14px;">
+                <img id="compressImg" alt="Preview">
+                <div class="file-info" id="compressFileInfo"></div>
+            </div>
+            <div id="compressClearRow" class="clear-row" style="display:none;">
+                <button id="compressClear" class="clear-btn">✕ Clear &amp; Upload New</button>
+            </div>
+        </div>
+
+        <!-- Smart Analysis -->
+        <div id="compressAnalysis" class="smart-analysis-card" style="display:none;">
+            <div class="sa-header">
+                <span class="sa-icon">🧠</span>
+                <strong>Smart Analysis</strong>
+                <span class="sa-badge">File insights</span>
+            </div>
+            <div id="compressSaInsights" class="sa-insights"></div>
+        </div>
+
+        <!-- Smart Suggestions -->
+        <div id="compressSuggestions" class="ss-engine-banner"></div>
+
+        <div id="compressOptions" class="card" style="display:none;">
+            <!-- Quick Mode -->
+            <div class="quick-mode-row">
+                <span class="qm-label">Quick Mode</span>
+                <div class="qm-btns">
+                    <button class="qm-btn" data-quality="95">Maximum Quality</button>
+                    <button class="qm-btn active" data-quality="80">Balanced</button>
+                    <button class="qm-btn" data-quality="50">Ultra Small</button>
+                </div>
+            </div>
+            <!-- Advanced toggle -->
+            <button class="advanced-toggle" id="compressAdvancedToggle">
+                <span>Advanced Options</span><span class="adv-chevron">▾</span>
+            </button>
+            <div id="compressAdvanced" class="advanced-panel" style="display:none;">
+                <div class="slider-row">
+                    <div class="slider-label">
+                        <span>JPEG Quality</span>
+                        <strong><span id="qualityValue">80</span>%</strong>
+                    </div>
+                    <input type="range" id="qualitySlider" min="1" max="100" value="80">
+                </div>
+                <div class="options-panel" style="margin-top:12px;">
+                    <div class="opt-group">
+                        <label>Output Format</label>
+                        <select id="compressFormat">
+                            <option value="image/jpeg">JPEG</option>
+                            <option value="image/webp">WebP (smaller)</option>
+                            <option value="image/png">PNG (lossless)</option>
+                        </select>
+                    </div>
+                    <div class="opt-group">
+                        <label>Max Width (px)</label>
+                        <input type="number" id="compressMaxW" placeholder="No limit" min="100" max="8000">
+                    </div>
+                </div>
+            </div>
+            <div class="divider"></div>
+            <div class="size-info">
+                <span>Original<strong id="origSize">-</strong></span>
+                <span>Compressed<strong id="compSize">-</strong></span>
+                <span>Saved<strong id="savedPct">-</strong></span>
+            </div>
+            <!-- Animated savings display -->
+            <div id="savingsDisplay" class="savings-display" style="display:none;">
+                <div class="savings-bar-wrap">
+                    <div class="savings-bar-fill" id="savingsBarFill"></div>
+                </div>
+                <div class="savings-label" id="savingsLabel"></div>
+            </div>
+        </div>
+
+        <!-- Before / After Slider -->
+        <div id="beforeAfterWrap" class="before-after-wrap" style="display:none;">
+            <p class="preview-label">Before / After</p>
+            <div class="ba-container" id="baContainer">
+                <img class="ba-before" id="baBefore" alt="Original">
+                <div class="ba-after-wrap" id="baAfterWrap">
+                    <img class="ba-after" id="baAfter" alt="Compressed">
+                </div>
+                <div class="ba-divider" id="baDivider">
+                    <div class="ba-handle">⇔</div>
+                </div>
+                <span class="ba-label ba-label-left">Original</span>
+                <span class="ba-label ba-label-right">Compressed</span>
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button id="compressBtn" class="primary-btn" disabled>🗜 Compress &amp; Download</button>
+        </div>
+        <div id="compressSavingsAnim" class="savings-anim" style="display:none;">
+            <div class="savings-anim-inner">
+                <span class="savings-anim-from" id="savingsFrom"></span>
+                <span class="savings-anim-arrow">→</span>
+                <span class="savings-anim-to" id="savingsTo"></span>
+                <span class="savings-anim-pct" id="savingsPct"></span>
+            </div>
+        </div>
+        <p class="success-msg" id="compressSuccess" style="display:none;">✔ Image compressed successfully</p>
+    </section>
+
+    <!-- ══ Resize Tab ══ -->
+    <section id="tab-resize" class="tab-section">
+        <div class="section-header">
+            <div class="section-icon">✂️</div>
+            <div>
+                <h2>Resize Image</h2>
+                <p>Custom dimensions or social media presets</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="drop-zone" id="resizeDrop">
+                <span class="drop-icon">✂️</span>
+                <p>Drop image here or <label for="resizeUpload" class="link">click to upload</label></p>
+                <p class="drop-hint">Supports all image formats</p>
+                <input type="file" id="resizeUpload" accept="image/*" hidden>
+            </div>
+            <div id="resizePreview" class="preview-box" style="display:none; margin-top:14px;">
+                <img id="resizeImg" alt="Preview">
+                <div class="file-info" id="resizeFileInfo"></div>
+            </div>
+            <div id="resizeClearRow" class="clear-row" style="display:none;">
+                <button id="resizeClear" class="clear-btn">✕ Clear &amp; Upload New</button>
+            </div>
+        </div>
+
+        <div id="resizeOptions" class="card" style="display:none;">
+            <div class="options-panel">
+                <div class="opt-group">
+                    <label>Width (px)</label>
+                    <input type="number" id="resizeWidth" min="1" placeholder="e.g. 1920">
+                </div>
+                <div class="opt-group">
+                    <label>Height (px)</label>
+                    <input type="number" id="resizeHeight" min="1" placeholder="e.g. 1080">
+                </div>
+                <div class="opt-group" style="justify-content:flex-end;">
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="resizeLock" checked> Lock aspect ratio
+                    </label>
+                </div>
+            </div>
+            <div class="divider"></div>
+            <div class="presets-row">
+                <span class="presets-label">Social Media Presets</span>
+                <button class="preset-btn" data-w="1080" data-h="1080">Instagram Post</button>
+                <button class="preset-btn" data-w="1920" data-h="1080">YouTube Thumbnail</button>
+                <button class="preset-btn" data-w="1200" data-h="675">Twitter Image</button>
+                <button class="preset-btn" data-w="1200" data-h="630">Facebook Post</button>
+                <button class="preset-btn" data-w="1920" data-h="1080">1920×1080 HD</button>
+                <button class="preset-btn" data-w="1280" data-h="720">1280×720</button>
+                <button class="preset-btn" data-w="1200" data-h="630">1200×630 OG</button>
+                <button class="preset-btn" data-w="400" data-h="400">400×400 Avatar</button>
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button id="resizeBtn" class="primary-btn" disabled>✂️ Resize &amp; Download</button>
+        </div>
+        <p class="success-msg" id="resizeSuccess" style="display:none;">✔ Image resized successfully</p>
+    </section>
+
+    <!-- ══ Convert Tab ══ -->
+    <section id="tab-convert" class="tab-section">
+        <div class="section-header">
+            <div class="section-icon">🔄</div>
+            <div>
+                <h2>Convert Image Format</h2>
+                <p>JPG ↔ PNG ↔ WebP with quality control</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="drop-zone" id="convertDrop">
+                <span class="drop-icon">🔄</span>
+                <p>Drop image here or <label for="convertUpload" class="link">click to upload</label></p>
+                <p class="drop-hint">Supports JPG, PNG, WebP, BMP, GIF</p>
+                <input type="file" id="convertUpload" accept="image/*" hidden>
+            </div>
+            <div id="convertPreview" class="preview-box" style="display:none; margin-top:14px;">
+                <img id="convertImg" alt="Preview">
+                <div class="file-info" id="convertFileInfo"></div>
+            </div>
+            <div id="convertClearRow" class="clear-row" style="display:none;">
+                <button id="convertClear" class="clear-btn">✕ Clear &amp; Upload New</button>
+            </div>
+        </div>
+
+        <div id="convertOptions" class="card" style="display:none;">
+            <div class="options-panel">
+                <div class="opt-group">
+                    <label>Convert To</label>
+                    <select id="convertFormat">
+                        <option value="image/jpeg">JPG — Smaller size</option>
+                        <option value="image/png">PNG — Lossless</option>
+                        <option value="image/webp">WebP — Best compression</option>
+                    </select>
+                </div>
+                <div class="opt-group" style="flex:1; min-width:160px;">
+                    <div class="slider-label">
+                        <span>Quality (JPG / WebP)</span>
+                        <strong><span id="convertQualityVal">90</span>%</strong>
+                    </div>
+                    <input type="range" id="convertQuality" min="1" max="100" value="90">
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button id="convertBtn" class="primary-btn" disabled>🔄 Convert &amp; Download</button>
+        </div>
+        <p class="success-msg" id="convertSuccess" style="display:none;">✔ Image converted successfully</p>
+    </section>
+
+    <!-- ══ Watermark Tab ══ -->
+    <section id="tab-watermark" class="tab-section">
+        <div class="section-header">
+            <div class="section-icon">💧</div>
+            <div>
+                <h2>Add Watermark</h2>
+                <p>Text watermark with position, opacity &amp; color</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="drop-zone" id="wmDrop">
+                <span class="drop-icon">💧</span>
+                <p>Drop image here or <label for="wmUpload" class="link">click to upload</label></p>
+                <p class="drop-hint">Supports all image formats</p>
+                <input type="file" id="wmUpload" accept="image/*" hidden>
+            </div>
+            <div id="wmPreview" class="preview-box" style="display:none; margin-top:14px;">
+                <img id="wmImg" alt="Preview">
+                <div class="file-info" id="wmFileInfo"></div>
+            </div>
+            <div id="wmClearRow" class="clear-row" style="display:none;">
+                <button id="wmClear" class="clear-btn">✕ Clear &amp; Upload New</button>
+            </div>
+        </div>
+
+        <div id="wmOptions" class="card" style="display:none;">
+            <div class="options-panel">
+                <div class="opt-group" style="flex:2; min-width:180px;">
+                    <label>Watermark Text</label>
+                    <input type="text" id="wmText" placeholder="e.g. © MultiMian 2025">
+                </div>
+                <div class="opt-group" style="max-width:90px;">
+                    <label>Font Size</label>
+                    <input type="number" id="wmSize" value="36" min="10" max="200">
+                </div>
+                <div class="opt-group">
+                    <label>Color</label>
+                    <input type="color" id="wmColor" value="#ffffff">
+                </div>
+                <div class="opt-group">
+                    <label>Position</label>
+                    <select id="wmPosition">
+                        <option value="bottom-right">Bottom Right</option>
+                        <option value="bottom-left">Bottom Left</option>
+                        <option value="top-right">Top Right</option>
+                        <option value="top-left">Top Left</option>
+                        <option value="center">Center</option>
+                        <option value="tile">Tile (Repeat)</option>
+                    </select>
+                </div>
+                <div class="opt-group" style="flex:1; min-width:160px;">
+                    <div class="slider-label">
+                        <span>Opacity</span>
+                        <strong><span id="wmOpacityVal">50</span>%</strong>
+                    </div>
+                    <input type="range" id="wmOpacity" min="5" max="100" value="50">
+                </div>
+            </div>
+            <canvas id="wmCanvas" style="display:none;"></canvas>
+            <div id="wmLivePreview" style="display:none; margin-top:14px;" class="preview-box">
+                <img id="wmResult" alt="Watermarked preview" style="max-width:100%; max-height:280px; border-radius:8px;">
+                <p class="preview-label" style="margin-top:8px;">Live Preview</p>
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button id="wmBtn" class="primary-btn" disabled>💧 Apply &amp; Download</button>
+        </div>
+        <p class="success-msg" id="wmSuccess" style="display:none;">✔ Watermarked image downloaded</p>
+    </section>
+
+    <!-- ══ Merge Tab ══ -->
+    <section id="tab-merge" class="tab-section">
+        <div class="section-header">
+            <div class="section-icon">🔗</div>
+            <div>
+                <h2>Merge 2 Images</h2>
+                <p>Combine two images side-by-side or stacked — export as JPG, PNG or PDF</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="merge-uploads">
+                <div class="merge-slot">
+                    <p class="merge-slot-label">Image 1</p>
+                    <div class="drop-zone" id="mergeDrop1">
+                        <span class="drop-icon">🖼️</span>
+                        <p>Drop or <label for="mergeUpload1" class="link">upload</label></p>
+                        <input type="file" id="mergeUpload1" accept="image/*" hidden>
+                    </div>
+                    <div id="mergePreview1" class="preview-box" style="display:none; margin-top:10px;">
+                        <img id="mergeImg1" alt="Image 1 preview">
+                    </div>
+                    <div id="merge1ClearRow" class="clear-row" style="display:none;">
+                        <button id="merge1Clear" class="clear-btn">✕ Clear Image 1</button>
+                    </div>
+                </div>
+                <div class="merge-slot">
+                    <p class="merge-slot-label">Image 2</p>
+                    <div class="drop-zone" id="mergeDrop2">
+                        <span class="drop-icon">🖼️</span>
+                        <p>Drop or <label for="mergeUpload2" class="link">upload</label></p>
+                        <input type="file" id="mergeUpload2" accept="image/*" hidden>
+                    </div>
+                    <div id="mergePreview2" class="preview-box" style="display:none; margin-top:10px;">
+                        <img id="mergeImg2" alt="Image 2 preview">
+                    </div>
+                    <div id="merge2ClearRow" class="clear-row" style="display:none;">
+                        <button id="merge2Clear" class="clear-btn">✕ Clear Image 2</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="options-panel">
+                <div class="opt-group">
+                    <label>Layout</label>
+                    <select id="mergeLayout">
+                        <option value="side">Side by Side</option>
+                        <option value="stack">Stacked</option>
+                    </select>
+                </div>
+                <div class="opt-group">
+                    <label>Output Format</label>
+                    <select id="mergeOutputFormat">
+                        <option value="jpg">JPG — Smaller size</option>
+                        <option value="png">PNG — Lossless</option>
+                        <option value="pdf">PDF — Document</option>
+                    </select>
+                </div>
+                <div class="opt-group" id="mergePdfOpts">
+                    <label>Page Size</label>
+                    <select id="mergePageSize">
+                        <option value="a4">A4</option>
+                        <option value="letter">Letter</option>
+                    </select>
+                </div>
+                <div class="opt-group" id="mergePdfOrientOpt">
+                    <label>Orientation</label>
+                    <select id="mergeOrientation">
+                        <option value="landscape">Landscape</option>
+                        <option value="portrait">Portrait</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button id="mergeBtn" class="primary-btn" disabled>🔗 Merge &amp; Download</button>
+        </div>
+        <p class="success-msg" id="mergeSuccess" style="display:none;">✔ Merged file downloaded</p>
+    </section>
+
+    <!-- ══ Share Tab ══ -->
+    <section id="tab-share" class="tab-section">
+    <div class="section-header">
+        <div class="section-icon">🔗</div>
+        <div>
+            <h2>Share Image — Get Public Link</h2>
+            <p>Upload any image and get a permanent public URL you can share anywhere</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="drop-zone" id="shareDrop">
+            <span class="drop-icon">🌐</span>
+            <p>Drop image here or <label for="shareUpload" class="link">click to upload</label></p>
+            <p class="drop-hint">Supports JPG, PNG, WebP, GIF, BMP — max 32 MB</p>
+            <input type="file" id="shareUpload" accept="image/*" hidden>
+        </div>
+        <div id="sharePreview" class="preview-box" style="display:none; margin-top:14px;">
+            <img id="shareImg" alt="Preview">
+            <div class="file-info" id="shareFileInfo"></div>
+        </div>
+        <div id="shareClearRow" class="clear-row" style="display:none;">
+            <button id="shareClear" class="clear-btn">✕ Clear &amp; Upload New</button>
+        </div>
+    </div>
+
+    <div class="card" id="shareApiCard">
+        <div class="options-panel">
+            <div class="opt-group" style="flex:1; min-width:220px;">
+                <label>ImgBB API Key <a href="https://api.imgbb.com/" target="_blank" rel="noopener" class="link" style="font-size:0.85em; text-transform:none; font-weight:500;">Get free key ↗</a></label>
+                <input type="text" id="shareApiKey" placeholder="Using default key — paste your own to override" autocomplete="off">
+            </div>
+            <div class="opt-group" style="max-width:160px;">
+                <label>Link Expiry</label>
+                <select id="shareExpiry">
+                    <option value="">Never (permanent)</option>
+                    <option value="600">10 minutes</option>
+                    <option value="3600">1 hour</option>
+                    <option value="86400">1 day</option>
+                    <option value="604800">7 days</option>
+                </select>
+            </div>
+        </div>
+        <p class="share-api-hint">Your API key is stored locally in your browser and never sent anywhere except ImgBB.</p>
+    </div>
+
+    <div class="btn-row">
+        <button id="shareBtn" class="primary-btn" disabled>🚀 Upload &amp; Get Link</button>
+    </div>
+
+    <div class="progress-bar" id="shareProgress" style="display:none; margin-top:14px;">
+        <div class="progress-fill" id="shareProgressFill"></div>
+        <span id="shareProgressLabel">Uploading…</span>
+    </div>
+
+    <div id="shareResult" style="display:none; margin-top:16px;">
+        <div class="card share-result-card">
+            <div class="share-result-header">
+                <span class="share-result-icon">✅</span>
+                <span>Your image is live! Copy the link below.</span>
+            </div>
+
+            <div class="share-link-row">
+                <input type="text" id="shareLinkInput" class="share-link-input" readonly>
+                <button id="shareCopyBtn" class="share-copy-btn">📋 Copy</button>
+            </div>
+
+            <div class="share-actions">
+                <a id="shareOpenBtn" href="#" target="_blank" rel="noopener" class="secondary-btn">🌐 Open in Browser</a>
+                <button id="shareWhatsapp" class="share-social-btn share-wa">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+                    WhatsApp
+                </button>
+                <button id="shareTelegram" class="share-social-btn share-tg">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+                    Telegram
+                </button>
+                <button id="shareTwitter" class="share-social-btn share-tw">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.835L1.254 2.25H8.08l4.259 5.63zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                    X / Twitter
+                </button>
+            </div>
+
+            <div class="share-extra-links">
+                <div class="share-extra-item">
+                    <span class="share-extra-label">Direct Image URL</span>
+                    <input type="text" id="shareDirectUrl" class="share-link-input" readonly>
+                    <button class="share-copy-btn" data-copy="shareDirectUrl">📋</button>
+                </div>
+                <div class="share-extra-item">
+                    <span class="share-extra-label">Thumbnail URL</span>
+                    <input type="text" id="shareThumbUrl" class="share-link-input" readonly>
+                    <button class="share-copy-btn" data-copy="shareThumbUrl">📋</button>
+                </div>
+                <div class="share-extra-item">
+                    <span class="share-extra-label">Delete URL (keep private)</span>
+                    <input type="text" id="shareDeleteUrl" class="share-link-input" readonly>
+                    <button class="share-copy-btn" data-copy="shareDeleteUrl">📋</button>
+                </div>
+            </div>
+
+            <div class="share-qr-wrap">
+                <p class="share-extra-label" style="text-align:center; margin-bottom:10px;">QR Code</p>
+                <div id="shareQrCode"></div>
+            </div>
+        </div>
+    </div>
+
+    </section>
+
+    <!-- ══ PDF → Image Tab ══ -->
+    <section id="tab-pdf2img" class="tab-section">
+        <div class="section-header">
+            <div class="section-icon">🖼</div>
+            <div>
+                <h2>PDF → Image</h2>
+                <p>Convert PDF pages to PNG or JPG — download individually or as ZIP</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="drop-zone" id="pdf2imgDrop">
+                <span class="drop-icon">📄</span>
+                <p>Drop a <strong>.pdf</strong> file or <label for="pdf2imgUpload" class="link">click to upload</label></p>
+                <p class="drop-hint">PDF files — rendered client-side using PDF.js</p>
+                <input type="file" id="pdf2imgUpload" accept=".pdf,application/pdf" hidden>
+            </div>
+            <div id="pdf2imgFileInfo" class="file-info" style="margin-top:10px;"></div>
+            <div id="pdf2imgClearRow" class="clear-row" style="display:none;">
+                <button id="pdf2imgClear" class="clear-btn">✕ Clear</button>
+            </div>
+        </div>
+
+        <div id="pdf2imgOptions" class="card" style="display:none;">
+            <div class="options-panel">
+                <div class="opt-group">
+                    <label>Output Format</label>
+                    <select id="pdf2imgFormat">
+                        <option value="image/png">PNG — Lossless</option>
+                        <option value="image/jpeg">JPG — Smaller</option>
+                    </select>
+                </div>
+                <div class="opt-group" style="max-width:100px;">
+                    <label>Scale</label>
+                    <select id="pdf2imgScale">
+                        <option value="1">1x (72dpi)</option>
+                        <option value="2" selected>2x (144dpi)</option>
+                        <option value="3">3x (216dpi)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="progress-bar" id="pdf2imgProgress" style="display:none; margin-top:14px;">
+            <div class="progress-fill" id="pdf2imgProgressFill"></div>
+            <span id="pdf2imgProgressLabel">Converting…</span>
+        </div>
+
+        <div id="pdf2imgResult" style="display:none; margin-top:16px;">
+            <div class="card">
+                <div id="pdf2imgPages" class="pdf2img-pages"></div>
+                <div class="action-row" style="margin-top:14px;">
+                    <button id="pdf2imgDownloadAll" class="primary-btn">⬇ Download All as ZIP</button>
+                </div>
+            </div>
+            <p class="success-msg" id="pdf2imgSuccess" style="display:none;">✔ Pages converted successfully</p>
+        </div>
+    </section>
+
+    <!-- ══ Image → GIF Tab ══ -->
+    <section id="tab-gif" class="tab-section">
+        <div class="section-header">
+            <div class="section-icon">🎞</div>
+            <div>
+                <h2>Image → GIF</h2>
+                <p>Upload images, reorder frames, set per-frame delay and export an animated GIF</p>
+            </div>
+        </div>
+
+        <!-- Upload -->
+        <div class="card">
+            <div class="drop-zone" id="gifDrop">
+                <span class="drop-icon">🎞</span>
+                <p>Drop images here or <label for="gifUpload" class="link">click to upload</label></p>
+                <p class="drop-hint">JPG, PNG, WebP — select multiple files · drag to reorder</p>
+                <input type="file" id="gifUpload" accept="image/*" multiple hidden>
+            </div>
+            <div id="gifFrameList" class="gif-frame-list" style="margin-top:14px;"></div>
+            <div id="gifFrameStats" class="gif-frame-stats" style="display:none;"></div>
+            <div id="gifClearRow" class="clear-row" style="display:none;">
+                <button id="gifClear" class="clear-btn">✕ Clear All Frames</button>
+            </div>
+        </div>
+
+        <!-- Options -->
+        <div id="gifOptions" class="card" style="display:none;">
+            <div class="options-panel">
+                <div class="opt-group">
+                    <label>Default Delay (ms)</label>
+                    <input type="number" id="gifDelay" value="300" min="20" max="5000" step="10">
+                </div>
+                <div class="opt-group">
+                    <label>Output Width (px)</label>
+                    <input type="number" id="gifWidth" value="480" min="50" max="1920">
+                </div>
+                <div class="opt-group">
+                    <label>Loop</label>
+                    <select id="gifRepeat">
+                        <option value="0">Loop forever</option>
+                        <option value="-1">Play once</option>
+                        <option value="2">2×</option>
+                        <option value="5">5×</option>
+                    </select>
+                </div>
+                <div class="opt-group">
+                    <label>Quality</label>
+                    <select id="gifQuality">
+                        <option value="256">High (256 colors)</option>
+                        <option value="128" selected>Medium (128 colors)</option>
+                        <option value="64">Low (64 colors)</option>
+                    </select>
+                </div>
+                <div class="opt-group">
+                    <label>Reverse Frames</label>
+                    <select id="gifReverse">
+                        <option value="0">Normal order</option>
+                        <option value="1">Reversed</option>
+                        <option value="2">Ping-pong (forward + back)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button id="gifBtn" class="primary-btn" disabled>🎞 Create GIF</button>
+        </div>
+
+        <div class="progress-bar" id="gifProgress" style="display:none; margin-top:14px;">
+            <div class="progress-fill" id="gifProgressFill"></div>
+            <span id="gifProgressLabel">Rendering…</span>
+        </div>
+
+        <div id="gifResult" style="display:none; margin-top:16px;">
+            <div class="card" style="text-align:center;">
+                <img id="gifPreviewImg" alt="GIF preview" style="max-width:100%; max-height:340px; border-radius:8px; margin-bottom:10px;">
+                <div id="gifResultStats" class="gif-result-stats"></div>
+                <div class="action-row" style="margin-top:12px;">
+                    <button id="gifDownload" class="primary-btn">⬇ Download GIF</button>
+                    <button id="gifCopyClipboard" class="secondary-btn">📋 Copy to Clipboard</button>
+                </div>
+            </div>
+            <p class="success-msg" id="gifSuccess" style="display:none;">✔ GIF created successfully</p>
+        </div>
+    </section>
+
+    <!-- ══ Video → GIF Tab ══ -->
+    <section id="tab-videogif" class="tab-section">
+        <div class="section-header">
+            <div class="section-icon">🎬</div>
+            <div>
+                <h2>Video → GIF</h2>
+                <p>Upload a video, set trim range, pick fps &amp; quality — export animated GIF</p>
+            </div>
+        </div>
+
+        <!-- Upload card -->
+        <div class="card">
+            <div class="drop-zone" id="videogifDrop">
+                <span class="drop-icon">🎬</span>
+                <p>Drop a video here or <label for="videogifUpload" class="link">click to upload</label></p>
+                <p class="drop-hint">MP4, WebM, MOV, AVI — processed 100% in your browser</p>
+                <input type="file" id="videogifUpload" accept="video/*" hidden>
+            </div>
+
+            <div id="videogifPreview" style="display:none; margin-top:14px; text-align:center;">
+                <video id="videogifVideo" controls muted style="max-width:100%; max-height:260px; border-radius:8px;"></video>
+                <div class="file-info" id="videogifFileInfo" style="margin-top:10px;"></div>
+            </div>
+            <div id="videogifClearRow" class="clear-row" style="display:none;">
+                <button id="videogifClear" class="clear-btn">✕ Clear</button>
+            </div>
+        </div>
+
+        <!-- Timeline scrubber -->
+        <div id="videogifTimeline" class="card vg-timeline-card" style="display:none;">
+            <div class="vg-timeline-label">
+                <span>✂️ Trim Clip</span>
+                <span id="videogifTrimInfo" class="vg-trim-info"></span>
+            </div>
+            <div class="vg-timeline-wrap">
+                <div id="videogifStrip" class="vg-strip"></div>
+                <div class="vg-range-wrap">
+                    <input type="range" id="videogifStartRange" class="vg-range vg-range-start" min="0" max="100" value="0" step="0.1">
+                    <input type="range" id="videogifEndRange"   class="vg-range vg-range-end"   min="0" max="100" value="100" step="0.1">
+                </div>
+            </div>
+            <div class="vg-time-inputs">
+                <div class="opt-group">
+                    <label>Start (s)</label>
+                    <input type="number" id="videogifStart" value="0" min="0" step="0.1">
+                </div>
+                <div class="opt-group">
+                    <label>End (s)</label>
+                    <input type="number" id="videogifEnd" value="5" min="0.1" step="0.1">
+                </div>
+                <div class="vg-duration-badge" id="videogifDurBadge">0.0s selected</div>
+            </div>
+        </div>
+
+        <!-- Options -->
+        <div id="videogifOptions" class="card" style="display:none;">
+            <div class="options-panel">
+                <div class="opt-group">
+                    <label>Frame Rate (fps)</label>
+                    <select id="videogifFps">
+                        <option value="1">1 fps</option>
+                        <option value="3">3 fps</option>
+                        <option value="5">5 fps</option>
+                        <option value="8">8 fps</option>
+                        <option value="10" selected>10 fps</option>
+                        <option value="12">12 fps</option>
+                        <option value="15">15 fps</option>
+                        <option value="20">20 fps</option>
+                        <option value="24">24 fps</option>
+                        <option value="30">30 fps</option>
+                    </select>
+                </div>
+                <div class="opt-group">
+                    <label>Output Width (px)</label>
+                    <select id="videogifWidth">
+                        <option value="240">240px (tiny)</option>
+                        <option value="320">320px (small)</option>
+                        <option value="480" selected>480px (medium)</option>
+                        <option value="640">640px (large)</option>
+                        <option value="800">800px (HD)</option>
+                    </select>
+                </div>
+                <div class="opt-group">
+                    <label>Quality</label>
+                    <select id="videogifQuality">
+                        <option value="256">High (256 colors)</option>
+                        <option value="128" selected>Medium (128 colors)</option>
+                        <option value="64">Low (64 colors, smaller)</option>
+                    </select>
+                </div>
+                <div class="opt-group">
+                    <label>Loop</label>
+                    <select id="videogifLoop">
+                        <option value="0">Loop forever</option>
+                        <option value="-1">Play once</option>
+                        <option value="2">2×</option>
+                        <option value="5">5×</option>
+                    </select>
+                </div>
+                <div class="opt-group">
+                    <label>Direction</label>
+                    <select id="videogifReverse">
+                        <option value="0">Normal</option>
+                        <option value="1">Reversed</option>
+                        <option value="2">Ping-pong</option>
+                    </select>
+                </div>
+            </div>
+            <div id="videogifEstimate" class="vg-estimate"></div>
+        </div>
+
+        <div class="btn-row">
+            <button id="videogifBtn" class="primary-btn" disabled>🎬 Convert to GIF</button>
+        </div>
+
+        <div class="progress-bar" id="videogifProgress" style="display:none; margin-top:14px;">
+            <div class="progress-fill" id="videogifProgressFill"></div>
+            <span id="videogifProgressLabel">Capturing frames…</span>
+        </div>
+
+        <div id="videogifResult" style="display:none; margin-top:16px;">
+            <div class="card" style="text-align:center;">
+                <img id="videogifPreviewImg" alt="GIF preview" style="max-width:100%; max-height:340px; border-radius:8px; margin-bottom:10px;">
+                <div id="videogifResultStats" class="gif-result-stats"></div>
+                <div class="action-row" style="margin-top:12px;">
+                    <button id="videogifDownload" class="primary-btn">⬇ Download GIF</button>
+                    <button id="videogifCopyClipboard" class="secondary-btn">📋 Copy to Clipboard</button>
+                </div>
+            </div>
+            <p class="success-msg" id="videogifSuccess" style="display:none;">✔ GIF created successfully</p>
+        </div>
+    </section>
+
+    <!-- ══ Image → Sticker Tab ══ -->
+    <section id="tab-sticker" class="tab-section">
+        <div class="section-header">
+            <div class="section-icon">🎨</div>
+            <div>
+                <h2>Image → Sticker</h2>
+                <p>Resize to 512×512 sticker format — export PNG or WebP for WhatsApp, Telegram &amp; Discord</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="drop-zone" id="stickerDrop">
+                <span class="drop-icon">🎨</span>
+                <p>Drop image here or <label for="stickerUpload" class="link">click to upload</label></p>
+                <p class="drop-hint">JPG, PNG, WebP — will be resized to 512×512</p>
+                <input type="file" id="stickerUpload" accept="image/*" hidden>
+            </div>
+            <div id="stickerPreview" class="preview-box" style="display:none; margin-top:14px;">
+                <img id="stickerImg" alt="Preview">
+                <div class="file-info" id="stickerFileInfo"></div>
+            </div>
+            <div id="stickerClearRow" class="clear-row" style="display:none;">
+                <button id="stickerClear" class="clear-btn">✕ Clear</button>
+            </div>
+        </div>
+
+        <div id="stickerOptions" class="card" style="display:none;">
+            <div class="options-panel">
+                <div class="opt-group">
+                    <label>Output Format</label>
+                    <select id="stickerFormat">
+                        <option value="image/png">PNG (WhatsApp / Discord)</option>
+                        <option value="image/webp">WebP (Telegram)</option>
+                    </select>
+                </div>
+                <div class="opt-group">
+                    <label>Size</label>
+                    <select id="stickerSize">
+                        <option value="512">512×512 (Standard)</option>
+                        <option value="256">256×256 (Small)</option>
+                    </select>
+                </div>
+                <div class="opt-group">
+                    <label>Background</label>
+                    <select id="stickerBg">
+                        <option value="transparent">Transparent</option>
+                        <option value="white">White</option>
+                        <option value="black">Black</option>
+                    </select>
+                </div>
+            </div>
+            <div id="stickerLiveWrap" style="text-align:center; margin-top:14px;">
+                <canvas id="stickerCanvas" style="display:none;"></canvas>
+                <img id="stickerResult" alt="Sticker preview" style="max-width:200px; max-height:200px; border-radius:8px; border:2px dashed var(--border);">
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button id="stickerBtn" class="primary-btn" disabled>🎨 Download Sticker</button>
+        </div>
+        <p class="success-msg" id="stickerSuccess" style="display:none;">✔ Sticker downloaded</p>
+    </section>
+
+    <!-- ══ About Section ══ -->
+    <section id="tab-about" class="tab-section">
+
+        <!-- Hero -->
+        <div class="about-hero">
+            <div class="about-badge">ℹ️ About</div>
+            <h1 class="about-title">Built for Everyone.<br><span class="about-title-accent">Free. Fast. Private.</span></h1>
+            <p class="about-subtitle">MultiMian ImageKit is a 100% browser-based toolkit — no servers, no uploads, no accounts. Your files never leave your device.</p>
+        </div>
+
+        <!-- Value cards -->
+        <div class="about-grid">
+            <div class="about-card">
+                <div class="about-card-icon">🔒</div>
+                <h3>Privacy First</h3>
+                <p>Every tool runs entirely in your browser. No file is ever sent to any server. What you process stays on your machine.</p>
+            </div>
+            <div class="about-card">
+                <div class="about-card-icon">⚡</div>
+                <h3>Instant Processing</h3>
+                <p>No upload wait times, no queue. Results are generated in real-time using Canvas API, Tesseract.js, PDF.js and more.</p>
+            </div>
+            <div class="about-card">
+                <div class="about-card-icon">🌐</div>
+                <h3>Works Offline</h3>
+                <p>Once loaded, most tools work without an internet connection. Process images anywhere, anytime.</p>
+            </div>
+            <div class="about-card">
+                <div class="about-card-icon">🆓</div>
+                <h3>Completely Free</h3>
+                <p>No subscriptions, no watermarks, no limits. All 12 tools are free forever. Built with love for the community.</p>
+            </div>
+        </div>
+
+        <!-- Tools list -->
+        <div class="about-tools-section">
+            <div class="about-section-label">What's Inside</div>
+            <div class="about-tools-list">
+                <div class="about-tool-row"><span class="atr-icon">✨</span><div class="atr-info"><strong>Screenshot Studio</strong><span>Beautiful frames, shadows &amp; gradients — turn screenshots into shareable visuals</span></div><span class="atr-badge">Canvas API</span></div>
+                <div class="about-tool-row"><span class="atr-icon">🔤</span><div class="atr-info"><strong>OCR — Extract Text Instantly</strong><span>Extract text from images in 10+ languages using Tesseract.js</span></div><span class="atr-badge">Tesseract.js</span></div>
+                <div class="about-tool-row"><span class="atr-icon">🗜</span><div class="atr-info"><strong>Make Images Load Faster</strong><span>Reduce image file size with live before/after comparison</span></div><span class="atr-badge">Canvas API</span></div>
+                <div class="about-tool-row"><span class="atr-icon">✂️</span><div class="atr-info"><strong>Resize for Socials</strong><span>Custom dimensions with social media presets</span></div><span class="atr-badge">Canvas API</span></div>
+                <div class="about-tool-row"><span class="atr-icon">🔄</span><div class="atr-info"><strong>Convert for Any Platform</strong><span>JPG ↔ PNG ↔ WebP with quality control</span></div><span class="atr-badge">Canvas API</span></div>
+                <div class="about-tool-row"><span class="atr-icon">💧</span><div class="atr-info"><strong>Protect My Work</strong><span>Text overlays with custom font, color and position</span></div><span class="atr-badge">Canvas API</span></div>
+                <div class="about-tool-row"><span class="atr-icon">🔗</span><div class="atr-info"><strong>Combine Screenshots</strong><span>Merge two images side-by-side or stacked</span></div><span class="atr-badge">Canvas + jsPDF</span></div>
+                <div class="about-tool-row"><span class="atr-icon">🌐</span><div class="atr-info"><strong>Share Anywhere</strong><span>Get a permanent public link with QR code</span></div><span class="atr-badge">ImgBB API</span></div>
+                <div class="about-tool-row"><span class="atr-icon">📝</span><div class="atr-info"><strong>Text Studio</strong><span>Write, format and export as TXT, RTF, DOCX or PDF</span></div><span class="atr-badge">jsPDF + PDF.js</span></div>
+                <div class="about-tool-row"><span class="atr-icon">🖼</span><div class="atr-info"><strong>PDF → Image</strong><span>Convert PDF pages to PNG or JPG, download as ZIP</span></div><span class="atr-badge">PDF.js + JSZip</span></div>
+                <div class="about-tool-row"><span class="atr-icon">🎞</span><div class="atr-info"><strong>Image → GIF</strong><span>Multi-frame animated GIF from multiple images</span></div><span class="atr-badge">gif.js</span></div>
+                <div class="about-tool-row"><span class="atr-icon">🎬</span><div class="atr-info"><strong>Video → GIF</strong><span>Clip any video segment and export as GIF</span></div><span class="atr-badge">Canvas + gif.js</span></div>
+                <div class="about-tool-row"><span class="atr-icon">🎨</span><div class="atr-info"><strong>Make WhatsApp Stickers</strong><span>512×512 sticker format for WhatsApp, Telegram &amp; Discord</span></div><span class="atr-badge">Canvas API</span></div>
+            </div>
+        </div>
+
+        <!-- Developer profile card -->
+        <div class="about-dev-card">
+            <div class="about-dev-avatar">MH</div>
+            <div class="about-dev-info">
+                <div class="about-dev-name-row">
+                    <h3>Mian Hassam</h3>
+                    <span class="about-dev-role">Full-Stack Developer</span>
+                </div>
+                <p>Passionate about building useful, privacy-respecting tools for everyone. MultiMian ImageKit started as a personal project and grew into a full browser-based toolkit used by thousands.</p>
+
+                <!-- Contact details -->
+                <div class="about-dev-contacts">
+                    <div class="adc-item adc-whatsapp">
+                        <span class="adc-icon">📱</span>
+                        <div class="adc-text">
+                            <span class="adc-label">WhatsApp / Phone</span>
+                            <a href="https://wa.me/923258831437" target="_blank" rel="noopener">+92 325 883 1437</a>
+                        </div>
+                    </div>
+                    <div class="adc-item adc-email">
+                        <span class="adc-icon">✉️</span>
+                        <div class="adc-text">
+                            <span class="adc-label">Email</span>
+                            <a href="mailto:mianhassam96@gmail.com">mianhassam96@gmail.com</a>
+                        </div>
+                    </div>
+                    <div class="adc-item adc-web">
+                        <span class="adc-icon">🌐</span>
+                        <div class="adc-text">
+                            <span class="adc-label">Website</span>
+                            <a href="https://multimian.com" target="_blank" rel="noopener">multimian.com</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Social links -->
+                <div class="about-dev-links">
+                    <a href="https://github.com/mianhassam" target="_blank" rel="noopener" class="about-dev-link">GitHub</a>
+                    <a href="https://www.linkedin.com/in/mianhassam" target="_blank" rel="noopener" class="about-dev-link">LinkedIn</a>
+                    <a href="https://www.instagram.com/mianhassam" target="_blank" rel="noopener" class="about-dev-link">Instagram</a>
+                    <a href="https://www.multimian.com/contact" target="_blank" rel="noopener" class="about-dev-link about-dev-link-cta">Contact Me</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ Contact Section ══ -->
+    <section id="tab-contact" class="tab-section">
+        <div class="contact-hero">
+            <div class="about-badge">✉️ Contact</div>
+            <h1 class="about-title">Let's Talk.<br><span class="about-title-accent">I'd Love to Hear From You.</span></h1>
+            <p class="about-subtitle">Have a bug report, feature request, or just want to say hi? Reach out through any of the channels below.</p>
+        </div>
+
+        <div class="contact-layout">
+            <!-- Contact form -->
+            <div class="contact-form-wrap card">
+                <h3 class="contact-form-title">Send a Message</h3>
+                <form id="contactForm" class="contact-form" novalidate>
+                    <div class="cf-group">
+                        <label for="cfName">Your Name</label>
+                        <input type="text" id="cfName" placeholder="Muhammad Ali" autocomplete="name" required>
+                        <span class="cf-error" id="cfNameErr"></span>
+                    </div>
+                    <div class="cf-group">
+                        <label for="cfEmail">Email Address</label>
+                        <input type="email" id="cfEmail" placeholder="you@example.com" autocomplete="email" required>
+                        <span class="cf-error" id="cfEmailErr"></span>
+                    </div>
+                    <div class="cf-group">
+                        <label for="cfSubject">Subject</label>
+                        <select id="cfSubject">
+                            <option value="">Select a topic…</option>
+                            <option value="bug">🐛 Bug Report</option>
+                            <option value="feature">💡 Feature Request</option>
+                            <option value="question">❓ General Question</option>
+                            <option value="collab">🤝 Collaboration</option>
+                            <option value="other">💬 Other</option>
+                        </select>
+                    </div>
+                    <div class="cf-group">
+                        <label for="cfMessage">Message</label>
+                        <textarea id="cfMessage" rows="5" placeholder="Tell us what's on your mind…" required></textarea>
+                        <span class="cf-error" id="cfMessageErr"></span>
+                    </div>
+                    <button type="submit" class="primary-btn cf-submit">✉️ Send Message</button>
+                    <div class="cf-success" id="cfSuccess" style="display:none;">
+                        ✅ Message sent! We'll get back to you soon.
+                    </div>
+                    <p class="cf-note">This form uses <a href="https://formspree.io" target="_blank" rel="noopener">Formspree</a>. Your data is handled per their privacy policy.</p>
+                </form>
+            </div>
+
+            <!-- Contact info -->
+            <div class="contact-info">
+                <div class="contact-info-card">
+                    <div class="cic-icon cic-wa">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                    </div>
+                    <div>
+                        <h4>WhatsApp / Phone</h4>
+                        <a href="https://wa.me/923258831437" target="_blank" rel="noopener">+92 325 883 1437</a>
+                    </div>
+                </div>
+                <div class="contact-info-card">
+                    <div class="cic-icon cic-email">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                    </div>
+                    <div>
+                        <h4>Email</h4>
+                        <a href="mailto:mianhassam96@gmail.com">mianhassam96@gmail.com</a>
+                    </div>
+                </div>
+                <div class="contact-info-card">
+                    <div class="cic-icon cic-web">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    </div>
+                    <div>
+                        <h4>Website</h4>
+                        <a href="https://multimian.com" target="_blank" rel="noopener">multimian.com</a>
+                    </div>
+                </div>
+                <div class="contact-info-card">
+                    <div class="cic-icon cic-gh">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.38.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.54-1.38-1.33-1.75-1.33-1.75-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 3-.4c1.02 0 2.04.13 3 .4 2.28-1.55 3.29-1.23 3.29-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                    </div>
+                    <div>
+                        <h4>GitHub</h4>
+                        <a href="https://github.com/mianhassam" target="_blank" rel="noopener">github.com/mianhassam</a>
+                    </div>
+                </div>
+
+                <!-- Social links row -->
+                <div class="contact-social-row">
+                    <a href="https://www.linkedin.com/in/mianhassam" target="_blank" rel="noopener" class="csocial-btn csocial-li">LinkedIn</a>
+                    <a href="https://www.instagram.com/mianhassam" target="_blank" rel="noopener" class="csocial-btn csocial-ig">Instagram</a>
+                    <a href="https://github.com/mianhassam" target="_blank" rel="noopener" class="csocial-btn csocial-gh">GitHub</a>
+                    <a href="https://www.multimian.com" target="_blank" rel="noopener" class="csocial-btn csocial-web">Website</a>
+                </div>
+
+                <div class="contact-faq">
+                    <h4 class="contact-faq-title">Common Questions</h4>
+                    <div class="faq-item">
+                        <button class="faq-q" aria-expanded="false">Is this tool really free?</button>
+                        <div class="faq-a">Yes, completely free. No hidden fees, no watermarks, no account required. Ever.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-q" aria-expanded="false">Are my files uploaded anywhere?</button>
+                        <div class="faq-a">No. All processing happens in your browser. Your files never leave your device (except the Share tool which uses ImgBB by your choice).</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-q" aria-expanded="false">Can I request a new tool?</button>
+                        <div class="faq-a">Absolutely! Use the form or open a GitHub issue. I love feature requests and build what the community needs.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-q" aria-expanded="false">Does it work on mobile?</button>
+                        <div class="faq-a">Yes, fully responsive and works on all modern mobile browsers including Chrome, Safari and Firefox.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- ══ Smart Optimize Modal ══ -->
+<div id="soModal" class="so-modal">
+  <div class="so-modal-inner">
+    <div class="so-modal-header">
+      <span style="font-size:1.3em;">🚀</span>
+      <span class="so-modal-title">Smart Optimize</span>
+      <button class="so-close-btn" id="soClose">✕</button>
+    </div>
+    <div class="so-modal-body">
+      <div class="drop-zone so-drop-zone" id="soDrop">
+        <span class="drop-icon">🚀</span>
+        <p>Drop image here or <label for="soUpload" class="link">click to upload</label></p>
+        <input type="file" id="soUpload" accept="image/*" hidden>
+      </div>
+      <div class="so-progress-wrap">
+        <div class="so-progress-bar"><div class="so-progress-fill" id="soBar"></div></div>
+        <div class="so-pct" id="soPct">0%</div>
+      </div>
+      <div class="so-log" id="soLog"></div>
+      <div class="so-next-steps" id="soNextSteps" style="display:none;">
+        <div class="so-next-label">Continue with <span id="soNextFile"></span></div>
+        <div class="so-next-btns">
+          <button class="so-next-btn" data-tab="screenshot">✨ Beautify</button>
+          <button class="so-next-btn" data-tab="resize">✂️ Resize</button>
+          <button class="so-next-btn" data-tab="share">🌐 Share</button>
+          <button class="so-next-btn" data-tab="watermark">💧 Watermark</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer id="site-footer">
+    <div class="footer-inner">
+        <div class="footer-left">
+            <span class="footer-logo">
+                <span class="fl-multi">Multi</span><span class="fl-mian">Mian</span><span class="fl-kit"> ImageKit</span>
+            </span>
+            <span class="footer-tagline">The fastest way to prepare images for anywhere.</span>
+        </div>
+        <div class="footer-center">
+            <span class="footer-copy">&copy; 2026 MultiMian &nbsp;|&nbsp; Built with modern web technologies.</span>
+        </div>
+        <div class="footer-right">
+            <button onclick="activateTab('about')" class="footer-link footer-link-btn">About</button>
+            <button onclick="activateTab('contact')" class="footer-link footer-link-btn">Contact</button>
+            <a href="https://github.com/Mianhassam96/MultiMian-ImageKit" target="_blank" rel="noopener" class="footer-link">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.38.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.54-1.38-1.33-1.75-1.33-1.75-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 3-.4c1.02 0 2.04.13 3 .4 2.28-1.55 3.29-1.23 3.29-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                GitHub
+            </a>
+            <a href="#" class="scroll-top" aria-label="Back to top">↑</a>
+        </div>
+    </div>
+</footer>
+
+<!-- Core libs needed immediately -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<!-- Heavy libs — loaded lazily by phase4.js when tab opens -->
+<script src="script.js" defer></script>
+<script src="phase2.js" defer></script>
+<script src="phase3.js" defer></script>
+<script src="phase4.js" defer></script>
+<script src="phase5.js" defer></script>
+</body>
+</html>
